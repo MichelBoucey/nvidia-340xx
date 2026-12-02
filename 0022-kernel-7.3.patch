@@ -1,0 +1,76 @@
+--- NVIDIA-Linux-x86_64-340.108-no-compat32/kernel/nv-acpi.c	2026-11-30 14:48:13.429561100 +0100
++++ NVIDIA-Linux-x86_64-340.108-no-compat32-new/kernel/nv-acpi.c	2026-11-30 14:44:09.383056947 +0100
+@@ -58,13 +58,20 @@
+ };
+ #endif
+ 
++// Struct acpi_driver removal (Michel Boucey, 30 nov 2026) following :
++// Rel. commit "ACPI: bus: Eliminate struct acpi_driver" (Rafael J. Wysocki, 1 Jul 2026)
++#if LINUX_VERSION_CODE < KERNEL_VERSION(7, 3, 0)
+ static struct acpi_driver *nv_acpi_driver;
++#endif
+ static acpi_handle nvif_handle = NULL;
+ static acpi_handle nvif_parent_gpu_handle  = NULL;
+ static acpi_handle wmmx_handle = NULL;
+ static acpi_handle mxmi_handle = NULL;
+ static acpi_handle mxms_handle = NULL;
+ 
++// Struct acpi_driver removal (Michel Boucey, 30 nov 2026) following :
++// Rel. commit "ACPI: bus: Eliminate struct acpi_driver" (Rafael J. Wysocki, 1 Jul 2026)
++#if LINUX_VERSION_CODE < KERNEL_VERSION(7, 3, 0)
+ static const struct acpi_driver nv_acpi_driver_template = {
+     .name = "NVIDIA ACPI Video Driver",
+     .class = "video",
+@@ -87,6 +94,7 @@
+ #endif
+     },
+ };
++#endif
+ 
+ static int nv_acpi_get_device_handle(nv_state_t *nv, acpi_handle *dev_handle)
+ {
+@@ -103,6 +111,9 @@
+ #endif
+ }
+ 
++// Struct acpi_driver removal (Michel Boucey, 30 nov 2026) following :
++// Rel. commit "ACPI: bus: Eliminate struct acpi_driver" (Rafael J. Wysocki, 1 Jul 2026)
++#if LINUX_VERSION_CODE < KERNEL_VERSION(7, 3, 0)
+ int nv_acpi_init(void)
+ {
+     /*
+@@ -181,6 +192,23 @@
+ 
+     return 0;
+ }
++#else
++// Struct acpi_driver removal (Michel Boucey, 30 nov 2026) following :
++// Rel. commit "ACPI: bus: Eliminate struct acpi_driver" (Rafael J. Wysocki, 1 Jul 2026)
++// The old API (struct acpi_driver, acpi_bus_register_driver, etc.) is removed
++// and the replacement (struct platform_driver, platform_driver_register) is
++// GPL-only, so remove this; It only impacts laptop hotkey handling rather than
++// any critical function of the driver.
++int nv_acpi_init(void)
++{
++    return 0;
++}
++
++int nv_acpi_uninit(void)
++{
++    return 0;
++}
++#endif
+ 
+ static int nv_acpi_add(struct acpi_device *device)
+ {
+@@ -357,7 +385,9 @@
+         device->driver_data = NULL;
+     }
+ 
+-#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 2, 0)
++// Struct acpi_driver removal (Michel Boucey, 30 nov 2026)
++// Add "|| LINUX_VERSION_CODE >= KERNEL_VERSION(7, 3, 0)"
++#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 2, 0) || LINUX_VERSION_CODE >= KERNEL_VERSION(7, 3, 0)
+     return status;
+ #endif
+ }
